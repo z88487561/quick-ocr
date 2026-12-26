@@ -95,6 +95,20 @@ button:disabled{opacity:.45;cursor:default}
   #side{width:clamp(340px,38vw,560px);border-left:1px solid #2a323a}
   #txt{flex:1;height:auto;min-height:0}
 }
+/* 手機橫式：左欄＝返回／鏡頭／縮放，中間＝預覽（不被遮住），右欄＝快門 */
+@media (orientation:landscape) and (pointer:coarse) and (max-height:600px){
+  #liv.on{flex-direction:row}
+  #liveWrap{min-width:0;padding-left:120px}
+  #livTop{top:8px;left:8px;right:auto;width:104px;flex-direction:column;align-items:stretch}
+  #livTop button,#livTop select{padding:8px 6px;font-size:14px}
+  #camSel{flex:none;width:100%}
+  #zoomBar{left:30px;right:auto;width:60px;top:100px;bottom:8px;flex-direction:column;gap:4px;padding:8px 0;font-size:13px}
+  #zoomBar input{writing-mode:vertical-lr;direction:rtl;width:28px;min-height:0;margin:0}
+  #zoomVal{min-width:0;text-align:center}
+  .livbar{display:flex;flex-direction:column;justify-content:space-between;align-items:center;width:108px;padding:8px}
+  .livbar>:first-child,.livbar>:last-child{justify-self:auto;width:100%;padding:8px 2px;font-size:13px}
+  #shutter{flex:none}
+}
 </style>
 </head>
 <body>
