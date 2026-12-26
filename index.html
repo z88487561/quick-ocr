@@ -235,7 +235,7 @@ function idleWarm(){
   (window.requestIdleCallback||(f=>setTimeout(f,300)))(()=>{
     if(warmed||document.hidden)return;
     if(engine()==='tess')warm();
-    else caches.match('vendor/paddle/PP-OCRv5_mobile_rec_infer.onnx').then(h=>{if(h&&!warmed)warm()}).catch(()=>{});   // 已快取才預熱，避免偷偷下載
+    else caches.match('vendor/paddle/PP-OCRv6_rec_small.onnx').then(h=>{if(h&&!warmed)warm()}).catch(()=>{});   // 已快取才預熱，避免偷偷下載
   });
 }
 function show(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id===v))}
@@ -258,7 +258,7 @@ function paddleInit(){
       if(m.t==='ready'){ppBackend=m.backend;ppGpu=m.gpu||null;ppThreads=m.threads||1;showAcc();res(w)}
       else if(m.t==='stage'){if(!ppQuiet)setProg(true,m.text,m.f)}
       else if(m.t==='fallback'){console.warn('WebGPU 退回 CPU：',m.reason);ppBackend='wasm';ppGpu={asked:true,ok:false,reason:m.reason};showAcc();toast('WebGPU 未啟用，已用 CPU：'+m.reason.slice(0,60))}
-      else if(m.t==='load'){if(!ppQuiet)setProg(true,'下載高準確辨識引擎…（首次約 37MB，之後可離線）',m.f)}
+      else if(m.t==='load'){if(!ppQuiet)setProg(true,'下載高準確辨識引擎…（首次約 47MB，之後可離線）',m.f)}
       else if(m.t==='initfail')rej(new Error(m.message));
       else if(m.t==='prog'){const cb=pwCb.get(m.id);if(cb)cb.prog(m)}
       else if(m.t==='result'){const cb=pwCb.get(m.id);pwCb.delete(m.id);ppBackend=m.backend||ppBackend;if(m.gpu)ppGpu=m.gpu;if(m.threads)ppThreads=m.threads;if(cb)cb.res(m.lines)}
@@ -302,7 +302,7 @@ function ppToLines(res){
 // region：重辨框選區時傳入 {psm}（僅 Tesseract 使用）
 async function recognizeLines(c,region){
   if(engine()!=='tess'){
-    try{return await paddleLines(c,{detScales:(engine()==='pp'&&!region)?[960,1536]:[1280],alsoLine:!!region})}
+    try{return await paddleLines(c,{detScales:(engine()==='pp1'&&!region)?[960]:[1280],alsoLine:!!region})}
     catch(err){console.error(err);ppBroken=true;syncEngUI();toast('高準確引擎無法使用，改用 Tesseract');quiet=false;setProg(true,'載入辨識引擎…',0)}
   }
   lastInfo='';

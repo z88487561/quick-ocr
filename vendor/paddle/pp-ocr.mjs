@@ -1,4 +1,4 @@
-// PP-OCRv5 (det + cls + rec) 純 JS 流程：不依賴 DOM，瀏覽器 Worker 與 Node 皆可執行。
+// PP-OCRv6 (det + cls + rec) 純 JS 流程：不依賴 DOM，瀏覽器 Worker 與 Node 皆可執行。
 // 輸入：{data: RGBA Uint8(Clamped)Array, width, height}；輸出：每行 {text, conf, quad, chars[]}
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const MEAN=[0.485,0.456,0.406],STD=[0.229,0.224,0.225];
@@ -60,7 +60,7 @@ function minAreaRect(hull){
 export class PPOCR{
   constructor(ort,sess,chars){this.ort=ort;this.det=sess.det;this.rec=sess.rec;this.cls=sess.cls;this.chars=chars}
   static async create(ort,{det,rec,cls,dict},sessionOptions={}){
-    // sessionOptions 可為單一設定，或 {det,rec,cls} 各自設定（偵測模型的 .ort 格式只能跑 CPU，辨識／方向分類可走 WebGPU）
+    // sessionOptions 可為單一設定，或 {det,rec,cls} 各自設定（辨識／方向分類可走 WebGPU）
     const opt=k=>sessionOptions[k]||sessionOptions;
     const mk=(m,k)=>m?ort.InferenceSession.create(m,opt(k)):null;
     // 依序建立：WebGPU 一次只允許建立一個 session（同時建立會報 another WebGPU EP inference session is being created）

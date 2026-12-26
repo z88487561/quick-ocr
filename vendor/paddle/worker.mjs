@@ -1,9 +1,9 @@
-// PaddleOCR（PP-OCRv5）背景執行緒：載入 onnxruntime-web 與模型，接收影像、回傳文字行。
+// PaddleOCR（PP-OCRv6）背景執行緒：載入 onnxruntime-web 與模型，接收影像、回傳文字行。
 // 選了 WebGPU 時，辨識／方向分類走 GPU（ort.jspi 核心，需 WebAssembly JSPI：Chrome／Edge 137 以上）；偵測固定在 CPU。
 // 不可用、自檢失敗或執行出錯時自動退回 WASM（CPU）。
 import {PPOCR} from './pp-ocr.mjs';
 const base=new URL('./',import.meta.url);
-const FILES=[['PP-OCRv5_mobile_det_infer.ort',4896928],['PP-OCRv5_mobile_rec_infer.onnx',16559278],['cls.onnx',585000],['ppocrv5_dict.txt',74014]];
+const FILES=[['PP-OCRv6_det_small.onnx',9929594],['PP-OCRv6_rec_small.onnx',21234383],['cls.onnx',585000],['ppocrv6_dict.txt',74954]];
 let eng=null,initP=null,got=0,backend='wasm',accel='cpu',threadPref='auto',nThreads=1,models=null,gpuNote={asked:false};
 const total=FILES.reduce((a,f)=>a+f[1],0);
 const post=m=>self.postMessage(m);
@@ -35,7 +35,7 @@ async function build(name){
   ort.env.wasm.proxy=false;
   ort.env.wasm.numThreads=nThreads;
   const cpu={executionProviders:['wasm'],graphOptimizationLevel:'all'};
-  // 偵測模型為 .ort 格式（已針對 CPU 最佳化），WebGPU 無法載入，固定走 CPU；辨識／方向分類走 GPU
+  // 偵測固定走 CPU；辨識／方向分類走 GPU
   const opt=name==='webgpu'?{det:cpu,rec:{executionProviders:['webgpu','wasm'],graphOptimizationLevel:'all'},cls:{executionProviders:['webgpu','wasm'],graphOptimizationLevel:'all'}}:cpu;
   return PPOCR.create(ort,{det:models.det,rec:models.rec,cls:models.cls,dict:models.dict},opt);
 }

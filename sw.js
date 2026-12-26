@@ -1,5 +1,5 @@
 // 改了任何檔案後，請把 VERSION 加 1，使用者就會看到「有新版本可用」
-const VERSION = 'v21';
+const VERSION = 'v22';
 const CACHE = 'ocr-' + VERSION;
 const ASSETS = [
   './', 'index.html', 'manifest.webmanifest',
@@ -20,7 +20,7 @@ self.addEventListener('activate', e => {
     caches.keys()
       .then(keys => Promise.all(keys.filter(k => k.startsWith('ocr-') && k !== CACHE).map(k => caches.delete(k))))
       .then(() => caches.open('paddle-v1').then(async c => {   // 舊版曾把程式碼也放進長期快取，清掉以免讀到舊檔
-        for (const r of await c.keys()) if (/\/(pp-ocr|worker)\.mjs$|NOTICE\.md$/.test(r.url)) await c.delete(r);
+        for (const r of await c.keys()) if (/\/(pp-ocr|worker)\.mjs$|NOTICE\.md$|PP-OCRv5|ppocrv5/.test(r.url)) await c.delete(r);
       }).catch(() => {}))
       .then(() => self.clients.claim())
   );
